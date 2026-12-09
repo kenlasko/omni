@@ -3,7 +3,7 @@ name: home
 talos:
   version: v1.14.7
 kubernetes:
-  version: 1.37.3
+  version: 1.37.4
 features:
   enableWorkloadProxy: true
   backupConfiguration:
