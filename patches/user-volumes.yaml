@@ -1,0 +1,12 @@
+# Directory-type user volume for local PersistentVolumes.
+# Mounted at /var/mnt/local-data. It is a directory on the existing EPHEMERAL
+# filesystem, so no repartitioning is involved.
+#
+# Replaces machine.kubelet.extraMounts (/var/adguard, /var/postgresql, ...), which
+# has no equivalent under the Talos v1.14 config contract. Each app's data moves to
+# /var/mnt/local-data/<app>, one app at a time; see omni/tests/user-volume-test.yaml
+# for the check to run first.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: local-data
+volumeType: directory

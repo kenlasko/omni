@@ -1,8 +1,9 @@
+# Talos v1.14 config contract format (home is the only cluster using this patch).
+# The API server certSANs moved to controlplane.yaml: KubeAPIServerConfig is control-plane-only.
+#
+# cluster.allowSchedulingOnControlPlanes: false is gone: under v1.14 it conflicts with
+# the generated KubeNodeConfig, which already carries the control-plane NoSchedule taint.
 cluster:
-  allowSchedulingOnControlPlanes: false
   extraManifests:
   - https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml  # For certificate rotation required by metrics server
   - https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/experimental-install.yaml               # For Cilium gateway
-  apiServer:
-    certSANs:
-    - kube.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.

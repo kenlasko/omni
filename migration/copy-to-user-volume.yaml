@@ -1,0 +1,66 @@
+# One-shot copy of app data from the old kubelet extraMounts paths (/var/<dir>) to
+# the Talos user volume on onode1 (/var/mnt/local-data/<dir>). It copies and never
+# deletes: the /var/<dir> originals stay as the rollback until removed by hand.
+#
+# Run only while the apps using these directories are stopped (databases closed).
+# Set DIRS below, then run in a namespace that allows privileged pods (hostPath):
+#   kubectl --context cloud -n <namespace> apply -f copy-to-user-volume.yaml
+#   kubectl --context cloud -n <namespace> logs -f copy-to-user-volume   # one "COPY OK <dir>" per dir, then "ALL OK"
+#   kubectl --context cloud -n <namespace> delete pod copy-to-user-volume
+#
+# Done (2026-12-16): uptime-kuma, grafana, alertmanager, prometheus, adguard, backup-temp,
+# postgresql, monize. CNPG namespace enforces baseline PSA, so run this pod elsewhere.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: copy-to-user-volume
+spec:
+  nodeName: onode1
+  restartPolicy: Never
+  containers:
+  - name: copy
+    image: busybox:1.37
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+    env:
+    - name: DIRS
+      value: "alertmanager grafana"   # names under /var; copied to the same name under /var/mnt/local-data
+    command:
+    - sh
+    - -c
+    - |
+      set -eu
+      for d in $DIRS; do
+        src=/old/$d
+        dst=/new/$d
+        [ -d "$src" ] || { echo "COPY FAILED $d: $src missing"; exit 1; }
+        if [ -e "$dst" ] && [ -n "$(ls -A "$dst")" ]; then
+          echo "COPY FAILED $d: $dst already has files; not overwriting"; exit 1
+        fi
+        echo "== $d source:"; ls -la "$src"; du -s "$src"
+        mkdir -p "$dst"
+        cp -a "$src/." "$dst/"
+        # Same owner/mode on the top directory as the source.
+        chown "$(stat -c %u:%g "$src")" "$dst"; chmod "$(stat -c %a "$src")" "$dst"
+        echo "== $d destination:"; ls -la "$dst"; du -s "$dst"
+        a=$(find "$src" | wc -l); b=$(find "$dst" | wc -l)
+        echo "entries: source=$a destination=$b"
+        if [ "$a" = "$b" ] && diff -r "$src" "$dst"; then echo "COPY OK $d"; else echo "COPY FAILED $d: trees differ"; exit 1; fi
+      done
+      echo "ALL OK"
+    volumeMounts:
+    - name: old
+      mountPath: /old
+      readOnly: true
+    - name: new
+      mountPath: /new
+  volumes:
+  - name: old
+    hostPath:
+      path: /var
+      type: Directory
+  - name: new
+    hostPath:
+      path: /var/mnt/local-data
+      type: Directory

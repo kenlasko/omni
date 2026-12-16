@@ -1,9 +1,9 @@
 kind: Cluster
 name: home
-locked: true
+locked: false
 talos:
   version: v1.14.8
-  configContract: v1.13
+  configContract: v1.14
 kubernetes:
   version: v1.37.4
 features:
@@ -25,6 +25,8 @@ machines:
 patches:
 - name: controlplane-base
   file: /home/ken/omni/patches/controlplane.yaml
+- name: controlplane-cluster
+  file: /home/ken/omni/patches/controlplane-cluster.yaml
 - name: machine-certs
   file: /home/ken/omni/patches/machine-certs-home.yaml
 - name: machine-hostdns
@@ -62,6 +64,8 @@ patches:
   file: /home/ken/omni/patches/machine-net-tuning.yaml
 - name: kubelet
   file: /home/ken/omni/patches/machine-kubelet.yaml
+- name: user-volumes
+  file: /home/ken/omni/patches/user-volumes.yaml
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools

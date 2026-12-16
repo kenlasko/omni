@@ -1,8 +1,19 @@
+# Talos v1.14 config contract format (cloud is the only cluster using this patch).
 cluster:
-  allowSchedulingOnControlPlanes: true
   extraManifests:
   - https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml
-  apiServer:
-    certSANs:
-    - cloud-kube.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.
-    - 192.18.153.11               # The Oracle load balancer IP
+---
+# Was cluster.apiServer.certSANs.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+- cloud-kube.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.
+- 192.18.153.11            # The Oracle load balancer IP
+---
+# Was cluster.allowSchedulingOnControlPlanes: true. Removes the control-plane
+# NoSchedule taint from the generated node document.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete

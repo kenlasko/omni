@@ -1,7 +1,10 @@
 cluster:
-  allowSchedulingOnControlPlanes: true
   extraManifests:
   - https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml
-  apiServer:
-    certSANs:
-    - kube-laptop.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.
+---
+# Replaces cluster.allowSchedulingOnControlPlanes: true (v1.14 config contract).
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete

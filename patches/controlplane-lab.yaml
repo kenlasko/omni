@@ -1,13 +1,4 @@
 machine:
-  kubelet:
-    extraMounts:
-    - destination: /var/postgres
-      type: bind
-      source: /var/postgres
-      options:
-      - bind
-      - rshared
-      - rw
   install:
     extraKernelArgs:
     - net.ifnames=0
@@ -19,3 +10,9 @@ machine:
       # via https://<ipAddress>:6443
       vip:
         ip: 192.168.1.211
+---
+# Control-plane only (Talos rejects it on workers), so it lives here rather than in cluster-lab.yaml.
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+- kube-laptop.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.

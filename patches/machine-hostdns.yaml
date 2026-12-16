@@ -1,12 +1,14 @@
+# Talos v1.14 config contract version of ../machine-hostdns.yaml (was machine.features.hostDNS).
+#
 # Due to an incompatibility between Cilium BPF host routing and Talos DNS forwarding, forwardKubeDNSToHost must be set to false.
-# Otherwise, CoreDNS will stop working. The alternative is to force Cilium to use legacy routing via bpf.hostLegacyRouting=true, 
+# Otherwise, CoreDNS will stop working. The alternative is to force Cilium to use legacy routing via bpf.hostLegacyRouting=true,
 # but this is not recommended because BPF routing is much more efficient. (See: https://cilium.io/blog/2021/05/11/cni-benchmark/)
 #
 # See:
 # - https://github.com/cilium/cilium/issues/36737
 # - https://github.com/siderolabs/talos/issues/10002
-machine:
-  features:
-    hostDNS:
-      enabled: true
-      forwardKubeDNSToHost: false
+apiVersion: v1alpha1
+kind: ResolverConfig
+hostDNS:
+  enabled: true
+  forwardKubeDNSToHost: false

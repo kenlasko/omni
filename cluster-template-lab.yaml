@@ -2,7 +2,7 @@ kind: Cluster
 name: lab
 talos:
   version: v1.14.8
-  configContract: v1.12
+  configContract: v1.14
 kubernetes:
   version: 1.37.4
 features:
@@ -24,12 +24,16 @@ machines:
 patches:
 - name: controlplane-base
   file: /home/ken/omni/patches/controlplane-lab.yaml
+- name: controlplane-cluster
+  file: /home/ken/omni/patches/controlplane-cluster.yaml
 - name: machine-certs
   file: /home/ken/omni/patches/machine-certs-lab.yaml
 - name: registries
   file: /home/ken/omni/patches/machine-registries.yaml
 - name: machine-hostdns
   file: /home/ken/omni/patches/machine-hostdns.yaml
+- name: user-volumes
+  file: /home/ken/omni/patches/user-volumes.yaml
 # - name: network-hostname
 #   file: /home/ken/omni/patches/network-hostname.yaml
 systemExtensions:

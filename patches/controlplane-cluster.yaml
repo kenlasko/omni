@@ -1,0 +1,44 @@
+# Talos v1.14 config contract: the cluster-wide settings from ../cluster.yaml that are
+# control-plane-only documents. Attach at ControlPlane level, not Cluster level: on a
+# worker, Talos rejects KubeProxyConfig and KubeAdmissionControlConfig.
+#
+# Under the v1.14 contract, setting these in v1alpha1 alongside Omni's generated documents
+# fails validation ("... is already set in v1alpha1 config").
+---
+# CNI is Cilium, installed separately: delete the generated Flannel document
+# (was cluster.network.cni.name: none).
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+# Cilium replaces kube-proxy (was cluster.proxy.disabled: true).
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+# Was cluster.apiServer.admissionControl. Merges into the generated PodSecurity
+# document; kube-system stays in its exemptions.
+apiVersion: v1alpha1
+kind: KubeAdmissionControlConfig
+name: PodSecurity
+configuration:
+  apiVersion: pod-security.admission.config.k8s.io/v1alpha1
+  kind: PodSecurityConfiguration
+  defaults:
+    audit: baseline
+    audit-version: latest
+    enforce: baseline
+    enforce-version: latest
+    warn: baseline
+    warn-version: latest
+  exemptions:
+    namespaces:
+      - cert-manager
+      - cilium
+      - homeassist
+      - intel-gpu
+      - longhorn
+      - monitoring
+      - tailscale
+    runtimeClasses: []
+    usernames: []

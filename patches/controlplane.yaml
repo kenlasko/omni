@@ -1,13 +1,4 @@
 machine:
-  kubelet:
-    extraMounts:
-    - destination: /var/postgresql
-      type: bind
-      source: /var/postgresql
-      options:
-      - bind
-      - rshared
-      - rw
   install:
     extraKernelArgs:
     - net.ifnames=0
@@ -22,3 +13,9 @@ machine:
       # via https://<ipAddress>:6443
       vip:
         ip: 192.168.1.11
+---
+# Was cluster.apiServer.certSANs in cluster-home.yaml (Talos v1.14 config contract).
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+- kube.laskonet.com  # This is for a Kube API backdoor that doesn't require Omni to access. Not strictly required.
