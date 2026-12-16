@@ -1,9 +1,11 @@
 kind: Cluster
 name: cloud
+locked: true
 talos:
   version: v1.14.8
+  configContract: v1.13
 kubernetes:
-  version: 1.37.4
+  version: v1.37.4
 features:
   enableWorkloadProxy: true
   # backupConfiguration:

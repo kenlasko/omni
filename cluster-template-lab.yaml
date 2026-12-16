@@ -2,6 +2,7 @@ kind: Cluster
 name: lab
 talos:
   version: v1.14.8
+  configContract: v1.12
 kubernetes:
   version: 1.37.4
 features:
@@ -47,6 +48,7 @@ name: 24a7edb8-ffb5-4b41-b5a0-a0f83533b2d9
 patches:
 - name: set-nodename
   inline:
-    machine:
-      network:
-        hostname: "lab1"
+    apiVersion: v1alpha1
+    kind: HostnameConfig
+    auto: "off"
+    hostname: lab1
