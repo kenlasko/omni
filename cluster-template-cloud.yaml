@@ -5,7 +5,7 @@ talos:
   version: v1.14.8
   configContract: v1.14
 kubernetes:
-  version: v1.37.4
+  version: v1.38.0
 features:
   enableWorkloadProxy: true
   # backupConfiguration:
